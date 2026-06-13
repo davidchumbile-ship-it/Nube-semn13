@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Contactos | <%= (typeof contacto !== 'undefined' && contacto) ? 'Editar Contacto' : 'Nuevo Contacto' %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Cabecera de la Página -->
+        <header>
+            <div class="logo-section">
+                <h1>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <%= (typeof contacto !== 'undefined' && contacto) ? 'Editar Contacto' : 'Nuevo Contacto' %>
+                </h1>
+                <p><%= (typeof contacto !== 'undefined' && contacto) ? 'Actualiza los datos del contacto seleccionado' : 'Ingresa la información para añadir un nuevo contacto a la agenda' %></p>
+            </div>
+            <div>
+                <a href="/" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Volver a la Lista
+                </a>
+            </div>
+        </header>
+
+        <!-- Mensajes de Alerta/Error -->
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <%= error %>
+            </div>
+        <% } %>
+
+        <!-- Formulario unificado de Contacto -->
+        <main class="form-card">
+            <form action="<%= (typeof contacto !== 'undefined' && contacto) ? '/editar/' + contacto.id : '/nuevo' %>" method="POST" enctype="multipart/form-data" class="contact-form">
+                
+                <!-- Campo Nombre -->
+                <div class="form-group">
+                    <label for="nombre" class="form-label">Nombre *</label>
+                    <input type="text" id="nombre" name="nombre" class="form-input" placeholder="Ej. Juan" required value="<%= (typeof contacto !== 'undefined' && contacto) ? contacto.nombre : '' %>">
+                </div>
+
+                <!-- Campo Apellidos -->
+                <div class="form-group">
+                    <label for="apellidos" class="form-label">Apellidos *</label>
+                    <input type="text" id="apellidos" name="apellidos" class="form-input" placeholder="Ej. Pérez Gómez" required value="<%= (typeof contacto !== 'undefined' && contacto) ? contacto.apellidos : '' %>">
+                </div>
+
+                <!-- Campo Correo Electrónico -->
+                <div class="form-group">
+                    <label for="correo" class="form-label">Correo Electrónico *</label>
+                    <input type="email" id="correo" name="correo" class="form-input" placeholder="Ej. juan.perez@example.com" required value="<%= (typeof contacto !== 'undefined' && contacto) ? contacto.correo : '' %>">
+                </div>
+
+                <!-- Campo Fecha de Nacimiento -->
+                <div class="form-group">
+                    <label for="fecha_nac" class="form-label">Fecha de Nacimiento *</label>
+                    <input type="date" id="fecha_nac" name="fecha_nac" class="form-input" required value="<%= (typeof contacto !== 'undefined' && contacto) ? contacto.fecha_nac_raw : '' %>">
+                </div>
+
+                <!-- Campo Foto de Perfil (S3) -->
+                <div class="form-group">
+                    <label class="form-label">Foto de Perfil <%= (typeof contacto !== 'undefined' && contacto) ? '(Opcional)' : '*' %></label>
+                    
+                    <% if (typeof contacto !== 'undefined' && contacto && contacto.foto) { %>
+                        <div class="form-preview-avatar">
+                            <img src="<%= contacto.foto %>" alt="Avatar actual" class="form-preview-img" onerror="this.src='https://via.placeholder.com/60';">
+                            <div class="form-preview-text">
+                                <strong>Foto de perfil actual</strong><br>
+                                Si deseas cambiarla, sube un nuevo archivo. Si no, se conservará la actual.
+                            </div>
+                        </div>
+                    <% } %>
+
+                    <div class="file-upload-container" id="fileUploadContainer">
+                        <input type="file" id="foto" name="foto" class="file-upload-input" accept="image/*" <%= (typeof contacto !== 'undefined' && contacto) ? '' : 'required' %> onchange="handleFileSelect(this)">
+                        <div class="file-upload-info" id="uploadInfoDefault">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <div class="file-upload-text">
+                                <span>Haz clic para subir</span> o arrastra la imagen aquí
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Formatos recomendados: JPG, PNG, WEBP. Tamaño máx. 5MB.</span>
+                        </div>
+                        <div class="file-upload-info" id="uploadInfoSelected" style="display: none;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--success);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <div class="file-upload-text">
+                                <strong id="selectedFileName" style="color: white;">imagen_seleccionada.png</strong>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--primary);">Haz clic para seleccionar otra imagen</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones del Formulario -->
+                <div class="form-actions">
+                    <a href="/" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        Guardar Contacto
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <!-- Pie de página -->
+        <footer>
+            <p>&copy; 2026 Agenda de Contactos. Desarrollado con Node.js, Express, EJS, MySQL y AWS S3.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Manejador del arrastre y soltado de archivos (Drag & Drop)
+        const dropZone = document.getElementById('fileUploadContainer');
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--primary)';
+                dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--card-border)';
+                dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.02)';
+            }, false);
+        });
+
+        // Mostrar nombre del archivo al seleccionarlo
+        function handleFileSelect(input) {
+            const defaultInfo = document.getElementById('uploadInfoDefault');
+            const selectedInfo = document.getElementById('uploadInfoSelected');
+            const fileNameSpan = document.getElementById('selectedFileName');
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                fileNameSpan.textContent = file.name;
+                defaultInfo.style.display = 'none';
+                selectedInfo.style.display = 'flex';
+            } else {
+                defaultInfo.style.display = 'flex';
+                selectedInfo.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

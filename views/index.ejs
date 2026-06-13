@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Contactos | Inicio</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Cabecera de la Aplicación -->
+        <header>
+            <div class="logo-section">
+                <h1>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Agenda de Contactos
+                </h1>
+                <p>Gestiona tus contactos de manera sencilla y segura con almacenamiento en la nube.</p>
+            </div>
+            <div>
+                <a href="/nuevo" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Nuevo Contacto
+                </a>
+            </div>
+        </header>
+
+        <!-- Mensajes de Alerta -->
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <%= success %>
+            </div>
+        <% } %>
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <%= error %>
+            </div>
+        <% } %>
+
+        <!-- Barra de herramientas (Búsqueda) -->
+        <div class="toolbar">
+            <form action="/" method="GET" class="search-form">
+                <div class="search-input-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" name="buscar" class="search-input" placeholder="Buscar por apellido..." value="<%= query || '' %>">
+                </div>
+                <button type="submit" class="btn btn-primary">Buscar</button>
+                <% if (query) { %>
+                    <a href="/" class="btn btn-secondary">Limpiar</a>
+                <% } %>
+            </form>
+            <div style="font-size: 0.9rem; color: var(--text-muted);">
+                Total: <strong><%= contactos.length %></strong> <%= contactos.length === 1 ? 'contacto' : 'contactos' %>
+            </div>
+        </div>
+
+        <!-- Grid de Contactos -->
+        <main class="contacts-grid">
+            <% if (contactos.length === 0) { %>
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    <h3>No se encontraron contactos</h3>
+                    <p><%= query ? 'Ningún contacto coincide con tu búsqueda por apellido.' : 'Aún no tienes contactos agregados en tu agenda.' %></p>
+                    <% if (query) { %>
+                        <a href="/" class="btn btn-secondary">Mostrar Todos</a>
+                    <% } else { %>
+                        <a href="/nuevo" class="btn btn-primary">Agregar el primero</a>
+                    <% } %>
+                </div>
+            <% } else { %>
+                <% contactos.forEach(contacto => { %>
+                    <article class="contact-card">
+                        <!-- Contenedor del avatar -->
+                        <div class="avatar-container">
+                            <% if (contacto.foto) { %>
+                                <img src="<%= contacto.foto %>" alt="Foto de <%= contacto.nombre %>" class="avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="avatar-placeholder" style="display: none; background-color: #6366f1;">
+                                    <%= (contacto.nombre.charAt(0) + (contacto.apellidos.charAt(0) || '')).toUpperCase() %>
+                                </div>
+                            <% } else { %>
+                                <% 
+                                    const initials = (contacto.nombre.charAt(0) + (contacto.apellidos.charAt(0) || '')).toUpperCase();
+                                    const colors = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#3b82f6', '#8b5cf6'];
+                                    const avatarColor = colors[contacto.id % colors.length];
+                                %>
+                                <div class="avatar-placeholder" style="background-color: <%= avatarColor %>;">
+                                    <%= initials %>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Detalles del contacto -->
+                        <div class="contact-info">
+                            <h2 class="contact-name"><%= contacto.nombre %></h2>
+                            <p class="contact-lastname"><%= contacto.apellidos %></p>
+                            
+                            <div class="contact-detail-row">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                <span title="<%= contacto.correo %>"><%= contacto.correo %></span>
+                            </div>
+                            
+                            <div class="contact-detail-row">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span><%= contacto.fecha_nac %></span>
+                            </div>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="contact-actions">
+                            <a href="/editar/<%= contacto.id %>" class="btn btn-secondary" title="Editar contacto">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                Editar
+                            </a>
+                            <button type="button" class="btn btn-danger" onclick="openDeleteModal('<%= contacto.id %>', '<%= contacto.nombre %>')" title="Eliminar contacto">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                Eliminar
+                            </button>
+                        </div>
+                    </article>
+                <% }) %>
+            <% } %>
+        </main>
+
+        <!-- Pie de página -->
+        <footer>
+            <p>&copy; 2026 Agenda de Contactos. Desarrollado con Node.js, Express, EJS, MySQL y AWS S3.</p>
+        </footer>
+    </div>
+
+    <!-- Modal de confirmación personalizado -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-card">
+            <div class="modal-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </div>
+            <h3 class="modal-title">¿Eliminar contacto?</h3>
+            <p class="modal-desc" id="modalDesc">¿Estás seguro de que deseas eliminar este contacto? Esta acción no se puede deshacer.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelDeleteBtn">Cancelar</button>
+                <form id="deleteForm" method="POST" action="">
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const confirmModal = document.getElementById('confirmModal');
+        const deleteForm = document.getElementById('deleteForm');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const modalDesc = document.getElementById('modalDesc');
+
+        function openDeleteModal(contactId, contactName) {
+            deleteForm.action = `/eliminar/${contactId}`;
+            modalDesc.textContent = `¿Estás seguro de que deseas eliminar a "${contactName}"? Esta acción borrará la información de la base de datos permanentemente.`;
+            confirmModal.classList.add('active');
+        }
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('active');
+        });
+
+        // Cerrar si se hace clic fuera del modal
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) {
+                confirmModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
